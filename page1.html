@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Educational Institute</title>
+<style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:Arial,sans-serif;line-height:1.6;color:#333;background:#f4f7f9;}
+    header{
+        background:linear-gradient(135deg,#006a9c,#00bfa5);
+        color:#fff;
+        padding:20px 40px;
+        display:flex;justify-content:space-between;align-items:center;
+        animation:slideDown .6s ease-out;
+    }
+    nav a{
+        color:#fff;
+        margin-left:30px;
+        text-decoration:none;
+        position:relative;
+        transition: .3s;
+    }
+    nav a::after{
+        content:'';
+        position:absolute;
+        height:2px;
+        width:0;
+        background:#ffd700;
+        left:0;bottom:-4px;
+        transition:.3s;
+    }
+    nav a:hover{color:#ffd700;}
+    nav a:hover::after{width:100%;}
+    .banner{
+        position:relative;
+        color:#fff;
+        text-align:center;
+        padding:120px 20px;
+        background:linear-gradient(45deg,rgba(0,0,0,.3),rgba(0,0,0,.3)),
+                   url('banner.jpg') center/cover no-repeat;
+        animation:bannerAnim 20s linear infinite;
+    }
+    .banner h1{
+        font-size:48px;
+        margin-bottom:20px;
+        animation:fadeInDown 1s ease-out forwards;
+        opacity:0;
+    }
+    .banner p{animation:fadeIn 2s .5s forwards;opacity:0;}
+    .content{padding:40px;max-width:1200px;margin:0 auto;}
+    footer{
+        background:#006a9c;
+        color:#fff;
+        text-align:center;
+        padding:20px;
+        margin-top:40px;
+    }
+    @keyframes fadeInDown{
+        from{opacity:0;transform:translateY(-30px);}
+        to{opacity:1;transform:translateY(0);}
+    }
+    @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+    @keyframes slideDown{
+        from{transform:translateY(-100%);}
+        to{transform:translateY(0);}
+    }
+    @keyframes bannerAnim{
+        0%{background-position:0 0;}
+        50%{background-position:100% 0;}
+        100%{background-position:0 0;}
+    }
+</style>
+</head>
+<body>
+<header>
+    <h2>S.V.DEGREE COLLEGE</h2>
+    <nav>
+        <a href="page1.html">Home</a>
+        <a href="#about">About</a>
+        <a href="#programs">Programs</a>
+        <a href="demo.html">Login</a>
+        <a href="addmission.html">Admission</a>
+        <a href="notes.html">Student Notes</a>
+    </nav>
+</header>
+
+<div class="banner">
+    <h1>Welcome to Our S.V.Degree College</h1>
+    <p>Excellence in Education</p>
+</div>
+
+<div class="content">
+    <h2 id="about">About Us</h2>
+    <p>S.V. Degree College offers undergraduate programs in Arts, Science,
+    and Commerce streams. The college follows a structured curriculum designed
+    to enhance conceptual knowledge, practical skills, and critical thinking
+    abilities. Experienced and supportive faculty members guide students to
+    achieve strong academic performance.</p>
+</div>
+
+<footer>
+    <p>&copy; 2026 S.V.Degree College. All rights reserved.</p>
+</footer>
+</body>
+</html>

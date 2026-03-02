@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login System</title>
+<style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+
+    body{
+        font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+        background: linear-gradient(135deg,#ff9a9e 0%,#fad0c4 100%);
+        min-height:100vh;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+    }
+
+    .container{
+        display:flex;
+        gap:20px;
+        flex-wrap:wrap;
+        justify-content:center;
+        animation:containerDrop .8s ease-out;
+    }
+
+    .login-box{
+        background:#fff;
+        padding:40px;
+        border-radius:12px;
+        box-shadow:0 12px 30px rgba(0,0,0,.2);
+        width:320px;
+        position:relative;
+        overflow:hidden;
+        animation:popIn .7s cubic-bezier(0.68,-0.55,0.265,1.55);
+    }
+    .login-box::before{
+        content:'';
+        position:absolute;
+        top:0;left:0;width:100%;height:4px;
+        background:linear-gradient(90deg,#3498db,#8e44ad);
+    }
+    .login-box.admin::before{
+        background:linear-gradient(90deg,#e74c3c,#f39c12);
+    }
+
+    .login-box.admin{animation:slideInRight .6s ease-out;}
+    .login-box.user{animation:slideInLeft .6s ease-out;}
+
+    @keyframes slideInLeft{
+        from{opacity:0;transform:translateX(-60px);}
+        to{opacity:1;transform:translateX(0);}
+    }
+    @keyframes slideInRight{
+        from{opacity:0;transform:translateX(60px);}
+        to{opacity:1;transform:translateX(0);}
+    }
+    @keyframes popIn{
+        0%{opacity:0;transform:scale(.85);}
+        100%{opacity:1;transform:scale(1);}
+    }
+    @keyframes containerDrop{
+        0%{opacity:0;transform:translateY(-40px);}
+        100%{opacity:1;transform:translateY(0);}
+    }
+    @keyframes shake{
+        0%,100%{transform:translateX(0);}
+        25%{transform:translateX(-6px);}
+        75%{transform:translateX(6px);}
+    }
+
+    h2{
+        text-align:center;
+        margin-bottom:30px;
+        color:#333;
+    }
+
+    .form-group{margin-bottom:20px;}
+
+    label{
+        display:block;
+        margin-bottom:8px;
+        color:#555;
+        font-weight:500;
+    }
+
+    input{
+        width:100%;
+        padding:14px;
+        border:1px solid #ddd;
+        border-radius:6px;
+        font-size:15px;
+        transition:all .3s;
+    }
+    input:focus{
+        outline:none;
+        border-color:#ff9a9e;
+        box-shadow:0 0 8px rgba(255,154,158,.4);
+    }
+
+    button{
+        width:100%;
+        padding:14px;
+        border:none;
+        border-radius:6px;
+        font-size:17px;
+        font-weight:bold;
+        cursor:pointer;
+        transition:all .3s;
+        color:#fff;
+    }
+    .login-box.user button{background:#3498db;}
+    .login-box.user button:hover{
+        background:#2980b9;
+        transform:translateY(-2px) scale(1.02);
+    }
+    .login-box.admin button{background:#e74c3c;}
+    .login-box.admin button:hover{
+        background:#c0392b;
+        transform:translateY(-2px) scale(1.02);
+    }
+
+    .message{
+        text-align:center;
+        margin-top:15px;
+        font-size:14px;
+        color:#666;
+        min-height:18px;
+        opacity:0;
+        transition:opacity .3s;
+    }
+    .message.visible{opacity:1;}
+</style>
+</head>
+<body>
+    <div class="container">
+        <!-- User Login -->
+        <div class="login-box user" id="userBox">
+            <h2>👤 User Login</h2>
+            <form id="userForm">
+                <div class="form-group">
+                    <label for="userEmail">Email</label>
+                    <input type="email" id="userEmail" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="userPassword">Password</label>
+                    <input type="password" id="userPassword" name="password" required>
+                </div>
+                <button type="submit">Login</button>
+                <div class="message" id="userMessage"></div>
+            </form>
+        </div>
+
+        <!-- Admin Login -->
+        <div class="login-box admin" id="adminBox">
+            <h2>🔐 Admin Login</h2>
+            <form id="adminForm">
+                <div class="form-group">
+                    <label for="adminEmail">Email</label>
+                    <input type="email" id="adminEmail" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="adminPassword">Password</label>
+                    <input type="password" id="adminPassword" name="password" required>
+                </div>
+                <button type="submit">Login</button>
+                <div class="message" id="adminMessage"></div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        async function handleLogin(formId, role, boxId, msgId, redirect) {
+            const form = document.getElementById(formId);
+            form.addEventListener('submit', async e => {
+                e.preventDefault();
+                const email = form.querySelector('input[type=email]').value;
+                const password = form.querySelector('input[type=password]').value;
+                const resp = await fetch('login.php', {
+                    method:'POST',
+                    headers:{'Content-Type':'application/json'},
+                    body:JSON.stringify({email,password,role})
+                });
+                const data = await resp.json();
+                const msgEl = document.getElementById(msgId);
+                if (data.success) {
+                    window.location.href = redirect;
+                } else {
+                    msgEl.textContent = data.message;
+                    msgEl.classList.add('visible');
+                    document.getElementById(boxId).classList.add('shake');
+                    setTimeout(()=>document.getElementById(boxId).classList.remove('shake'),500);
+                }
+            });
+        }
+
+        handleLogin('userForm','user','userBox','userMessage','user-dashboard.php');
+        handleLogin('adminForm','admin','adminBox','adminMessage','admin-dashboard.php');
+    </script>
+</body>
+</html>

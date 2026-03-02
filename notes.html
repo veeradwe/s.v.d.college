@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notes Management System</title>
+<style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{
+        font-family:Arial,sans-serif;
+        /* animated gradient background */
+        background:linear-gradient(135deg,#74ebd5,#acb6e5,#ff9a9e);
+        background-size:600% 600%;
+        animation:bgAnim 20s ease infinite;
+        min-height:100vh;
+        color:#333;
+    }
+    @keyframes bgAnim{
+        0%{background-position:0 0;}
+        50%{background-position:100% 100%;}
+        100%{background-position:0 0;}
+    }
+    .container{max-width:1000px;margin:20px auto;}
+    .header{
+        background:linear-gradient(90deg,#2c3e50,#4ca1af);
+        color:#fff;
+        padding:20px;
+        text-align:center;
+        animation:fadeInDown .5s ease-out;
+    }
+
+    .nav{display:flex;gap:20px;margin:20px 0;justify-content:center;}
+    .nav button{
+        padding:10px 20px;
+        cursor:pointer;
+        background:#3498db;
+        color:#fff;
+        border:none;
+        border-radius:4px;
+        position:relative;
+        overflow:hidden;
+        transition:.3s;
+        animation:slideRight .4s ease-out;
+    }
+    .nav button::after{
+        content:'';
+        position:absolute;
+        left:50%;top:50%;
+        width:0;height:0;
+        background:rgba(255,255,255,0.3);
+        border-radius:50%;
+        transform:translate(-50%,-50%);
+        transition:.5s;
+    }
+    .nav button:hover::after{width:200px;height:200px;}
+    .nav button:hover{background:#2980b9;}
+    .nav button.active{background:#2c3e50;}
+
+    .section{
+        display:none;
+        background:#fff;
+        padding:30px;
+        border-radius:8px;
+        box-shadow:0 2px 10px rgba(0,0,0,0.1);
+        opacity:0;
+        transform:translateY(20px);
+        transition:opacity .4s,transform .4s;
+    }
+    .section.active{
+        display:block;
+        opacity:1;
+        transform:translateY(0);
+    }
+
+    .form-group{margin:15px 0;}
+    label{display:block;margin-bottom:5px;font-weight:bold;}
+    input,textarea,select{
+        width:100%;
+        padding:10px;
+        border:1px solid #ddd;
+        border-radius:4px;
+        font-family:inherit;
+        transition:border-color .3s,box-shadow .3s;
+    }
+    input:focus,textarea:focus,select:focus{
+        border-color:#4ca1af;
+        box-shadow:0 0 6px rgba(76,161,175,.4);
+        outline:none;
+    }
+
+    button{
+        padding:10px 20px;
+        background:#27ae60;
+        color:#fff;
+        border:none;
+        border-radius:4px;
+        cursor:pointer;
+        transition:transform .2s,background .3s;
+    }
+    button:hover{transform:scale(1.05);background:#219150;}
+
+    .note-item{
+        background:#ecf0f1;
+        padding:15px;
+        margin:10px 0;
+        border-radius:4px;
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        animation:fadeInUp .4s ease-out;
+    }
+    .note-info{flex:1;}
+    .note-title{font-weight:bold;margin-bottom:5px;}
+    .note-detail{font-size:14px;color:#555;}
+    .btn-group{display:flex;gap:10px;}
+    .btn-delete{background:#e74c3c;}
+    .btn-delete:hover{background:#c0392b;}
+    .btn-download{background:#3498db;}
+    .btn-download:hover{background:#2980b9;}
+
+    .error{color:#e74c3c;display:none;animation:pulse .8s;}
+    .success{color:#27ae60;display:none;animation:pulse .8s;}
+
+    /* animations */
+    @keyframes fadeInDown{from{opacity:0;transform:translateY(-20px);}to{opacity:1;transform:translateY(0);}}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+    @keyframes slideRight{from{opacity:0;transform:translateX(-20px);}to{opacity:1;transform:translateX(0);}}
+    @keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.1);}}
+</style>
+</head>
+<body>
+    <div class="header">
+        <h1>Notes Management System</h1>
+    </div>
+
+    <div class="container">
+        <div class="nav">
+            <button class="nav-btn active" onclick="switchTab('login')">Login</button>
+        </div>
+
+        <!-- Login Section -->
+        <div id="login" class="section active">
+            <h2>Login</h2>
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="username" placeholder="Enter username">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="Enter password">
+            </div>
+            <div class="form-group">
+                <label>Role</label>
+                <select id="role">
+                    <option value="student">Student</option>
+                    <option value="admin">Admin</option>
+                </select>
+            </div>
+            <button onclick="login()">Login</button>
+            <p class="error" id="loginError"></p>
+        </div>
+
+        <!-- Admin Section -->
+        <div id="admin" class="section">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <h2>Admin Panel - Upload Notes</h2>
+                <button onclick="logout()">Logout</button>
+            </div>
+            <div class="form-group">
+                <label>Note Title</label>
+                <input type="text" id="noteTitle" placeholder="Enter note title">
+            </div>
+            <div class="form-group">
+                <label>Subject</label>
+                <input type="text" id="subject" placeholder="Enter subject">
+            </div>
+            <div class="form-group">
+                <label>Note Content</label>
+                <textarea id="noteContent" placeholder="Paste note content or description" rows="6"></textarea>
+            </div>
+            <div class="form-group">
+                <label>File (PDF/DOC)</label>
+                <input type="file" id="noteFile" accept=".pdf,.doc,.docx">
+            </div>
+            <button onclick="uploadNote()">Upload Note</button>
+            <p class="success" id="uploadSuccess"></p>
+            <p class="error" id="uploadError"></p>
+
+            <h3 style="margin-top:30px;">Uploaded Notes</h3>
+            <div id="adminNotesList"></div>
+        </div>
+
+        <!-- Student Section -->
+        <div id="student" class="section">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <h2>Student Portal - Download Notes</h2>
+                <button onclick="logout()">Logout</button>
+            </div>
+            <div class="form-group">
+                <label>Filter by Subject</label>
+                <input type="text" id="filterSubject" placeholder="Search subject..." onkeyup="filterNotes()">
+            </div>
+            <h3>Available Notes</h3>
+            <div id="studentNotesList"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let notes = JSON.parse(localStorage.getItem('notes')) || [];
+        const adminUser = {username:'admin',password:'admin123'};
+
+        function switchTab(tab) {
+            document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function login(){
+            const username=document.getElementById('username').value;
+            const password=document.getElementById('password').value;
+            const role=document.getElementById('role').value;
+            const error=document.getElementById('loginError');
+            error.style.display='none';
+
+            if(!username||!password){
+                error.textContent='Please fill all fields';
+                error.style.display='block';
+                return;
+            }
+            if(role==='admin'){
+                if(username===adminUser.username&&password===adminUser.password){
+                    currentUser={username,role};
+                    showAdminPanel();
+                } else {
+                    error.textContent='Invalid admin credentials';
+                    error.style.display='block';
+                }
+            } else {
+                currentUser={username,role};
+                showStudentPanel();
+            }
+        }
+
+        function showAdminPanel(){ document.getElementById('login').classList.remove('active');
+            document.getElementById('admin').classList.add('active'); displayAdminNotes(); }
+
+        function showStudentPanel(){ document.getElementById('login').classList.remove('active');
+            document.getElementById('student').classList.add('active'); displayStudentNotes(); }
+
+        function uploadNote(){
+            const title=document.getElementById('noteTitle').value;
+            const subject=document.getElementById('subject').value;
+            const content=document.getElementById('noteContent').value;
+            const error=document.getElementById('uploadError');
+            const success=document.getElementById('uploadSuccess');
+            error.style.display='none'; success.style.display='none';
+
+            if(!title||!subject||!content){
+                error.textContent='Please fill all fields';
+                error.style.display='block';
+                return;
+            }
+            const note={id:Date.now(),title,subject,content,uploadedBy:currentUser.username,
+                        uploadedDate:new Date().toLocaleDateString()};
+            notes.push(note);
+            localStorage.setItem('notes',JSON.stringify(notes));
+            success.textContent='Note uploaded successfully!';
+            success.style.display='block';
+            document.getElementById('noteTitle').value='';
+            document.getElementById('subject').value='';
+            document.getElementById('noteContent').value='';
+            setTimeout(()=>success.style.display='none',3000);
+            displayAdminNotes();
+        }
+
+        function displayAdminNotes(){
+            const list=document.getElementById('adminNotesList');
+            list.innerHTML=notes.map(note=>`
+                <div class="note-item">
+                    <div class="note-info">
+                        <div class="note-title">${note.title}</div>
+                        <div class="note-detail">Subject: ${note.subject}</div>
+                        <div class="note-detail">Uploaded: ${note.uploadedDate}</div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn-delete" onclick="deleteNote(${note.id})">Delete</button>
+                    </div>
+                </div>`).join('');
+        }
+
+        function displayStudentNotes(){
+            const list=document.getElementById('studentNotesList');
+            list.innerHTML=notes.map(note=>`
+                <div class="note-item">
+                    <div class="note-info">
+                        <div class="note-title">${note.title}</div>
+                        <div class="note-detail">Subject: ${note.subject}</div>
+                        <div class="note-detail">Uploaded: ${note.uploadedDate}</div>
+                        <div class="note-detail">${note.content.substring(0,100)}...</div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn-download" onclick="downloadNote(${note.id})">Download</button>
+                    </div>
+                </div>`).join('');
+        }
+
+        function filterNotes(){
+            const filter=document.getElementById('filterSubject').value.toLowerCase();
+            const list=document.getElementById('studentNotesList');
+            const filtered=notes.filter(n=>n.subject.toLowerCase().includes(filter));
+            list.innerHTML=filtered.map(note=>`
+                <div class="note-item">
+                    <div class="note-info">
+                        <div class="note-title">${note.title}</div>
+                        <div class="note-detail">Subject: ${note.subject}</div>
+                        <div class="note-detail">Uploaded: ${note.uploadedDate}</div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn-download" onclick="downloadNote(${note.id})">Download</button>
+                    </div>
+                </div>`).join('');
+        }
+
+        function downloadNote(id){
+            const note=notes.find(n=>n.id===id);
+            const a=document.createElement('a');
+            a.setAttribute('href','data:text/plain;charset=utf-8,'+encodeURIComponent(note.content));
+            a.setAttribute('download',note.title+'.txt');
+            a.click();
+        }
+
+        function deleteNote(id){
+            notes=notes.filter(n=>n.id!==id);
+            localStorage.setItem('notes',JSON.stringify(notes));
+            displayAdminNotes();
+        }
+
+        function logout(){
+            currentUser=null;
+            document.getElementById('login').classList.add('active');
+            document.getElementById('admin').classList.remove('active');
+            document.getElementById('student').classList.remove('active');
+            document.getElementById('username').value='';
+            document.getElementById('password').value='';
+        }
+    </script>
+</body>
+</html>

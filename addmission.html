@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>College Admission - Degree Students</title>
+<style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+
+    body{
+        font-family:Arial,Helvetica,sans-serif;
+        background:linear-gradient(135deg,#84fab0 0%,#8fd3f4 100%);
+        background-size:400% 400%;
+        animation:bgGradient 15s ease infinite;
+        min-height:100vh;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+    }
+    @keyframes bgGradient{
+        0%{background-position:0 0;}
+        50%{background-position:100% 100%;}
+        100%{background-position:0 0;}
+    }
+
+    .container{
+        max-width:600px;
+        margin:50px auto;
+        background:#ffffffcc;
+        padding:40px;
+        border-radius:12px;
+        box-shadow:0 12px 30px rgba(0,0,0,.1);
+        transform:translateY(-30px);
+        opacity:0;
+        animation:dropIn .8s forwards;
+    }
+    @keyframes dropIn{
+        to{transform:translateY(0);opacity:1;}
+    }
+
+    h1{
+        color:#222;
+        margin-bottom:10px;
+        animation:fadeIn 1s;
+    }
+    .info{
+        color:#555;
+        margin-bottom:30px;
+        font-size:14px;
+        animation:fadeIn 1.2s;
+    }
+
+    .form-group{
+        margin-bottom:20px;
+        animation:fadeInUp .6s;
+    }
+    .form-group:nth-of-type(2){animation-delay:.15s;}
+    .form-group:nth-of-type(3){animation-delay:.25s;}
+    .form-group:nth-of-type(4){animation-delay:.35s;}
+    .form-group:nth-of-type(5){animation-delay:.45s;}
+    .form-group:nth-of-type(6){animation-delay:.55s;}
+    .form-group:nth-of-type(7){animation-delay:.65s;}
+
+    label{
+        display:block;
+        margin-bottom:5px;
+        color:#333;
+        font-weight:bold;
+    }
+    input,select,textarea{
+        width:100%;
+        padding:10px;
+        border:1px solid #ddd;
+        border-radius:6px;
+        font-size:14px;
+        transition:.3s;
+    }
+    textarea{resize:vertical;min-height:100px;}
+    input:focus,select:focus,textarea:focus{
+        border-color:#5e9cff;
+        box-shadow:0 0 8px rgba(94,156,255,.5);
+        outline:none;
+    }
+
+    button{
+        width:100%;
+        padding:12px;
+        background:linear-gradient(90deg,#5e9cff,#8e44ad);
+        color:#fff;
+        border:none;
+        border-radius:6px;
+        cursor:pointer;
+        font-size:16px;
+        font-weight:bold;
+        transition:transform .2s,box-shadow .3s;
+        animation:fadeInUp .8s .8s forwards;
+        opacity:0;
+    }
+    button:hover{
+        transform:scale(1.03);
+        box-shadow:0 8px 20px rgba(94,156,255,.3);
+    }
+
+    .required{color:red;}
+
+    /* simple fade-ins */
+    @keyframes fadeInUp{
+        from{opacity:0;transform:translateY(20px);}
+        to{opacity:1;transform:translateY(0);}
+    }
+    @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+</style>
+</head>
+<body>
+    <div class="container">
+        <h1>Admission Form</h1>
+        <p class="info">Degree Students</p>
+
+        <form id="admissionForm">
+            <div class="form-group">
+                <label>Full Name <span class="required">*</span></label>
+                <input type="text" name="fullName" required>
+            </div>
+
+            <div class="form-group">
+                <label>Email <span class="required">*</span></label>
+                <input type="email" name="email" required>
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number <span class="required">*</span></label>
+                <input type="tel" name="phone" required>
+            </div>
+
+            <div class="form-group">
+                <label>Desired Degree Program <span class="required">*</span></label>
+                <select name="program" required>
+                    <option value="">Select Program</option>
+                    <option value="btech">B.Tech (Engineering)</option>
+                    <option value="bca">BCA (Computer Application)</option>
+                    <option value="bba">BBA (Business Administration)</option>
+                    <option value="bsc">B.Sc (Science)</option>
+                    <option value="ba">B.A (Arts)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>10th Grade Percentage <span class="required">*</span></label>
+                <input type="number" name="tenthPercentage" min="0" max="100" required>
+            </div>
+
+            <div class="form-group">
+                <label>12th Grade Percentage <span class="required">*</span></label>
+                <input type="number" name="twelfthPercentage" min="0" max="100" required>
+            </div>
+
+            <div class="form-group">
+                <label>Statement of Purpose</label>
+                <textarea name="statement" placeholder="Tell us why you want to pursue this degree..."></textarea>
+            </div>
+
+            <button type="submit">Submit Application</button>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('admissionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Application submitted successfully!');
+            this.reset();
+        });
+    </script>
+</body>
+</html>
